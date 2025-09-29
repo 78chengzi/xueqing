@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>信件生成器</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="transfonter.org-20250927-061542/stylesheet.css">
+    <!-- 直接引入html2canvas库 -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>信件生成器</h1>
+            <p>快速生成个性化的学生信件，支持多种模板和自定义选项</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="control-panel">
+                <h2>设置面板</h2>
+                
+                <!-- 模板选择 -->
+                <div class="setting-group">
+                    <h3>1. 选择模板</h3>
+                    <div class="template-selector">
+                        <label>
+                            <input type="radio" name="template" value="1" checked>
+                            <img src="image/1.png" alt="模板1" class="template-thumbnail">
+                        </label>
+                        <label>
+                            <input type="radio" name="template" value="2">
+                            <img src="image/2.png" alt="模板2" class="template-thumbnail">
+                        </label>
+                        <label>
+                            <input type="radio" name="template" value="3">
+                            <img src="image/3.png" alt="模板3" class="template-thumbnail">
+                        </label>
+                        <div class="upload-template">
+                            <input type="file" id="customTemplate" accept="image/*">
+                            <label for="customTemplate">上传模板</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 年级和老师选择 -->
+                <div class="setting-group">
+                    <h3>2. 选择年级和老师</h3>
+                    <div class="grade-teacher-selection">
+                        <select id="gradeSelect">
+                            <option value="L1">L1</option>
+                            <option value="L2">L2</option>
+                            <option value="L3">L3</option>
+                            <option value="L4">L4</option>
+                            <option value="L5">L5</option>
+                        </select>
+                        <select id="teacherSelect">
+                            <!-- 由JavaScript动态填充 -->
+                        </select>
+                        <div class="custom-teacher">
+                            <input type="checkbox" id="useCustomTeacher">
+                            <label for="useCustomTeacher">自定义老师</label>
+                            <input type="text" id="customTeacherName" placeholder="输入老师姓名" disabled>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 学生姓名输入 -->
+                <div class="setting-group">
+                    <h3>3. 学生姓名</h3>
+                    <div class="student-name-input">
+                        <textarea id="studentNames" rows="5" placeholder="每行输入一个学生姓名，最多支持300个"></textarea>
+                        <div class="name-display-options">
+                            <input type="checkbox" id="showFullName" checked>
+                            <label for="showFullName">显示学员全称（取消勾选则3字及以上姓名仅显示最后两个字）</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 字体设置 -->
+                <div class="setting-group">
+                    <h3>4. 字体设置</h3>
+                    <div class="font-settings">
+                        <select id="fontFamily">
+                            <option value="dingliexidafont">顶猎细大字体</option>
+                            <option value="huangkaihuaLawyerfont">黄凯华律师体</option>
+                            <option value="PING FANG CHANG AN">平安长安体</option>
+                            <option value="PingFangSanShengTi">平方三生体</option>
+                            <option value="PING FANG GONG ZI TI">平方工字体</option>
+                            <option value="PING FANG JIANG NAN TI">平方江南体</option>
+                            <option value="PING FANG SHAO HUA">平方韶华体</option>
+                            <option value="PING FANG YING FENG">平方英风体</option>
+                            <option value="SJjnyyjyy">SJ江南雁远景</option>
+                        </select>
+                        <select id="fontSize">
+                            <!-- 由JavaScript动态填充12-72px的选项 -->
+                        </select>
+                        <div class="font-style-options">
+                            <input type="checkbox" id="boldText">
+                            <label for="boldText">字体加粗</label>
+                            <input type="color" id="fontColor" value="#000000">
+                            <label for="fontColor">字体颜色</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 排版设置 -->
+                <div class="setting-group">
+                    <h3>5. 排版设置</h3>
+                    <div class="layout-settings">
+                        <div class="margin-controls">
+                            <label for="marginTop">上边距：<input type="range" id="marginTop" min="0" max="200" value="20"> <span id="marginTopValue">20</span>px</label>
+                            <label for="marginRight">右边距：<input type="range" id="marginRight" min="0" max="200" value="20"> <span id="marginRightValue">20</span>px</label>
+                            <label for="marginLeft">左边距：<input type="range" id="marginLeft" min="0" max="200" value="20"> <span id="marginLeftValue">20</span>px</label>
+                        </div>
+                        <div class="line-spacing">
+                            <label for="lineSpacing">行间距：<input type="range" id="lineSpacing" min="1" max="3" step="0.1" value="1.5"> <span id="lineSpacingValue">1.5</span></label>
+                        </div>
+                        <div class="first-line-indent">
+                            <label for="firstLineIndent">首行缩进（除称呼和署名）：<input type="range" id="firstLineIndent" min="0" max="5" step="0.5" value="2"> <span id="firstLineIndentValue">2</span>字符</label>
+                        </div>
+                        <!-- 图片大小和位置调整控件 -->
+                        <div class="image-size-controls" style="margin-top: 20px;">
+                            <div style="margin-bottom: 10px;">
+                                <label for="preserveAspectRatio" style="margin-right: 20px;"><input type="checkbox" id="preserveAspectRatio" checked disabled> 等比例调整</label>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <label for="imageWidth">图片宽度：<input type="range" id="imageWidth" min="50" max="150" value="100" disabled> <span id="imageWidthValue">100</span>%</label>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <label for="imageHeight">图片高度：<input type="range" id="imageHeight" min="50" max="150" value="100" disabled> <span id="imageHeightValue">100</span>%</label>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <label for="imagePositionX">水平位置：<input type="range" id="imagePositionX" min="0" max="100" value="50" disabled> <span id="imagePositionXValue">50</span>%</label>
+                            </div>
+                            <div>
+                                <label for="imagePositionY">垂直位置：<input type="range" id="imagePositionY" min="0" max="100" value="50" disabled> <span id="imagePositionYValue">50</span>%</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 自定义文本 -->
+                <div class="setting-group">
+                    <h3>6. 自定义文本（可选）</h3>
+                    <div class="custom-text">
+                        <input type="checkbox" id="useCustomText">
+                        <label for="useCustomText">使用自定义文本内容</label>
+                        <textarea id="customTextArea" rows="10" placeholder="输入自定义信件内容，使用#学生姓名#作为学生姓名占位符，使用#老师姓名#作为老师姓名占位符" disabled></textarea>
+                    </div>
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="action-buttons">
+                        <button id="generateBtn">生成信件</button>
+                        <button id="downloadAllBtn" disabled>批量下载所有信件</button>
+                        <button id="lockBtn">锁定预览</button>
+                        <button id="imageEditBtn">图片调整</button>
+                    </div>
+            </div>
+            
+            <div class="preview-panel">
+                <h2>信件预览</h2>
+                <div class="preview-container">
+                    <div id="letterPreview" contenteditable="true">
+                        <!-- 信件内容将在这里动态生成 -->
+                    </div>
+                </div>
+                <div id="previewStatus" class="status-info">
+                    预览已解锁，可以编辑内容
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>🍊灵感橙现，一键即达。</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

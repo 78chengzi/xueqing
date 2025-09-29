@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZIP功能修复测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #log-output {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            font-family: monospace;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        .info {
+            color: blue;
+        }
+    </style>
+</head>
+<body>
+    <h1>ZIP功能修复测试页面</h1>
+    <p>此页面用于测试和验证批量下载ZIP功能的修复情况。</p>
+    
+    <div class="test-section">
+        <h2>1. 基础JSZip功能测试</h2>
+        <p>测试JSZip库是否能正常加载和创建ZIP文件。</p>
+        <button id="testBasicZip">创建简单ZIP文件</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 模拟批量下载测试</h2>
+        <p>模拟应用中的批量下载流程，包括图片收集和ZIP打包。</p>
+        <div>
+            <label for="studentCount">学生数量:</label>
+            <input type="number" id="studentCount" min="1" max="10" value="3">
+        </div>
+        <button id="testBatchDownload">测试批量下载</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 直接加载修改后的库函数</h2>
+        <p>测试我们修改后的JSZip加载函数是否工作正常。</p>
+        <button id="testLoadJSZip">测试加载JSZip库</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试日志</h2>
+        <div id="log-output"></div>
+    </div>
+
+    <script>
+        // 简易日志记录函数
+        function log(message, type = 'info') {
+            const logOutput = document.getElementById('log-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = type;
+            logEntry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            logOutput.appendChild(logEntry);
+            logOutput.scrollTop = logOutput.scrollHeight;
+            console.log(`[${timestamp}] ${message}`);
+        }
+        
+        // 修改后的JSZip加载函数（从script.js复制）
+        function loadJSZip() {
+            log('开始执行修改后的loadJSZip函数');
+            
+            // 检查是否已加载
+            if (typeof JSZip !== 'undefined') {
+                log('JSZip库已加载', 'success');
+                return Promise.resolve();
+            }
+            
+            return new Promise((resolve, reject) => {
+                try {
+                    log('开始加载JSZip库');
+                    const script = document.createElement('script');
+                    // 使用多个CDN源以提高加载成功率
+                    const cdnSources = [
+                        'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+                        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'
+                    ];
+                    
+                    let currentSourceIndex = 0;
+                    
+                    function loadNextSource() {
+                        if (currentSourceIndex >= cdnSources.length) {
+                            log('所有JSZip库CDN源加载失败', 'error');
+                            reject(new Error('无法加载JSZip库'));
+                            return;
+                        }
+                        
+                        const currentSource = cdnSources[currentSourceIndex];
+                        log(`尝试从${currentSource}加载JSZip库`);
+                        
+                        script.src = currentSource;
+                        script.onload = () => {
+                            log(`成功从${currentSource}加载JSZip库`, 'success');
+                            resolve();
+                        };
+                        script.onerror = () => {
+                            log(`从${currentSource}加载JSZip库失败`, 'error');
+                            currentSourceIndex++;
+                            loadNextSource();
+                        };
+                        document.head.appendChild(script);
+                    }
+                    
+                    loadNextSource();
+                } catch (error) {
+                    log(`加载JSZip库时发生异常: ${error.message}`, 'error');
+                    reject(error);
+                }
+            });
+        }
+        
+        // 模拟创建图片数据
+        function createMockImageData(index) {
+            // 创建一个简单的canvas并生成图片数据
+            const canvas = document.createElement('canvas');
+            canvas.width = 300;
+            canvas.height = 200;
+            const ctx = canvas.getContext('2d');
+            
+            // 绘制简单图形
+            ctx.fillStyle = `hsl(${index * 40}, 70%, 60%)`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'white';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`学生信件 ${index + 1}`, canvas.width / 2, canvas.height / 2);
+            
+            // 返回base64编码的图片数据（去除data URL前缀）
+            return canvas.toDataURL('image/png').split(';base64,')[1];
+        }
+        
+        // 基础ZIP测试
+        document.getElementById('testBasicZip').addEventListener('click', async () => {
+            log('开始基础ZIP测试...');
+            try {
+                await loadJSZip();
+                
+                const zip = new JSZip();
+                
+                // 添加测试文件
+                zip.file('test.txt', '这是一个测试文件，用于验证ZIP功能是否正常。\n测试日期: ' + new Date().toLocaleString());
+                
+                // 添加一个简单的HTML文件
+                zip.file('hello.html', '<html><body><h1>Hello, World!</h1></body></html>');
+                
+                log('ZIP内容项数量: ' + Object.keys(zip.files).length);
+                
+                // 生成ZIP文件
+                log('开始生成ZIP文件...');
+                const content = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+                log(`ZIP文件生成成功，大小: ${content.size} 字节`, 'success');
+                
+                // 创建下载链接
+                const link = document.createElement('a');
+                link.download = `基础测试_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.zip`;
+                link.href = URL.createObjectURL(content);
+                document.body.appendChild(link);
+                
+                // 触发下载
+                link.click();
+                log('ZIP文件已开始下载', 'success');
+                
+                // 清理
+                setTimeout(() => {
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(content);
+                }, 500);
+            } catch (error) {
+                log(`基础ZIP测试失败: ${error.message}`, 'error');
+            }
+        });
+        
+        // 模拟批量下载测试
+        document.getElementById('testBatchDownload').addEventListener('click', async () => {
+            log('开始模拟批量下载测试...');
+            const studentCount = parseInt(document.getElementById('studentCount').value) || 3;
+            
+            try {
+                // 模拟进度条
+                log(`开始处理 ${studentCount} 个学生...`);
+                
+                await loadJSZip();
+                
+                const zip = new JSZip();
+                const letterImages = [];
+                
+                // 模拟收集图片
+                for (let i = 0; i < studentCount; i++) {
+                    try {
+                        log(`正在处理第 ${i + 1}/${studentCount} 个学生`);
+                        // 模拟延迟
+                        await new Promise(resolve => setTimeout(resolve, 300));
+                        
+                        // 创建模拟图片数据
+                        const imageData = createMockImageData(i);
+                        const fileName = `学生信件_测试学生${i + 1}_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.png`;
+                        
+                        letterImages.push({ name: fileName, data: imageData });
+                        log(`成功收集第 ${i + 1} 个学生的信件图片`, 'success');
+                    } catch (err) {
+                        log(`处理第 ${i + 1} 个学生时出错: ${err.message}`, 'error');
+                    }
+                }
+                
+                log(`图片收集完成，共收集 ${letterImages.length} 张图片`);
+                
+                // 添加一个测试文件
+                zip.file('批量下载测试说明.txt', `这是批量下载测试文件，共包含${letterImages.length}张学生信件图片。\n生成时间: ${new Date().toLocaleString()}`);
+                
+                // 添加所有图片到ZIP
+                if (letterImages.length > 0) {
+                    log('开始添加图片到ZIP文件...');
+                    letterImages.forEach((image, index) => {
+                        try {
+                            log(`添加第 ${index + 1}/${letterImages.length} 张图片: ${image.name}`);
+                            zip.file(image.name, image.data, { base64: true });
+                        } catch (err) {
+                            log(`添加第 ${index + 1} 张图片失败: ${err.message}`, 'error');
+                        }
+                    });
+                }
+                
+                log('ZIP内容项数量: ' + Object.keys(zip.files).length);
+                
+                // 生成ZIP文件
+                log('开始生成ZIP文件...');
+                const content = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+                log(`ZIP文件生成成功，大小: ${content.size} 字节`, 'success');
+                
+                // 创建下载链接
+                const link = document.createElement('a');
+                link.download = `批量测试_${studentCount}个学生_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.zip`;
+                link.href = URL.createObjectURL(content);
+                document.body.appendChild(link);
+                
+                // 触发下载
+                link.click();
+                log('ZIP文件已开始下载', 'success');
+                
+                // 清理
+                setTimeout(() => {
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(content);
+                }, 500);
+            } catch (error) {
+                log(`模拟批量下载测试失败: ${error.message}`, 'error');
+            }
+        });
+        
+        // 测试JSZip加载函数
+        document.getElementById('testLoadJSZip').addEventListener('click', async () => {
+            log('开始测试JSZip加载函数...');
+            try {
+                await loadJSZip();
+                log('JSZip加载函数测试成功！JSZip库可用', 'success');
+                log('JSZip版本: ' + (JSZip.version || '未知版本'));
+            } catch (error) {
+                log(`JSZip加载函数测试失败: ${error.message}`, 'error');
+            }
+        });
+        
+        // 页面加载时的提示
+        log('测试页面已加载完成，请选择要执行的测试。', 'info');
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+@font-face {
+    font-family: 'dingliexidafont';
+    src: url('dingliexidafont.woff2') format('woff2'),
+        url('dingliexidafont.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'huangkaihuaLawyerfont';
+    src: url('huangkaihuaLawyerfont.woff2') format('woff2'),
+        url('huangkaihuaLawyerfont.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'PING FANG CHANG AN';
+    src: url('pingfangchangan.woff2') format('woff2'),
+        url('pingfangchangan.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: '';
+    src: url('SJjnyyjyy.woff2') format('woff2'),
+        url('SJjnyyjyy.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'PING FANG GONG ZI TI';
+    src: url('pingfanggongzi.woff2') format('woff2'),
+        url('pingfanggongzi.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'PING FANG JIANG NAN TI';
+    src: url('pingfangjiangnan.woff2') format('woff2'),
+        url('pingfangjiangnan.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'PingFangSanShengTi';
+    src: url('PingFangSanShengTi.woff2') format('woff2'),
+        url('PingFangSanShengTi.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'PING FANG SHAO HUA';
+    src: url('pingfangshaohua.woff2') format('woff2'),
+        url('pingfangshaohua.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'PING FANG YING FENG';
+    src: url('pingfangyingfeng.woff2') format('woff2'),
+        url('pingfangyingfeng.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+

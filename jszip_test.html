@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSZip库功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #333;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .test-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 5px 10px 0;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .test-btn:hover {
+            background-color: #45a049;
+        }
+        .test-btn.secondary {
+            background-color: #008CBA;
+        }
+        .test-btn.secondary:hover {
+            background-color: #007B9A;
+        }
+        .test-btn.danger {
+            background-color: #f44336;
+        }
+        .test-btn.danger:hover {
+            background-color: #d32f2f;
+        }
+        .log-container {
+            background-color: #0a0a0a;
+            color: #e0e0e0;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .log-entry {
+            margin: 5px 0;
+        }
+        .log-error {
+            color: #ff6b6b;
+        }
+        .log-success {
+            color: #4ecdc4;
+        }
+        .log-info {
+            color: #ffe66d;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .status-loading {
+            background-color: #ffcc00;
+        }
+        .status-success {
+            background-color: #4CAF50;
+        }
+        .status-error {
+            background-color: #f44336;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .section-header h2 {
+            margin: 0;
+            flex-grow: 1;
+        }
+    </style>
+</head>
+<body>
+    <h1>JSZip库功能测试</h1>
+    <p>这个页面专门用于测试JSZip库的基本功能，帮助诊断ZIP文件创建和下载问题。</p>
+    
+    <!-- 库加载状态 -->
+    <div class="test-section">
+        <div class="section-header">
+            <h2>库加载状态</h2>
+            <span class="status-indicator status-loading" id="jszipStatus"></span>
+        </div>
+        <p>JSZip库版本: <span id="jszipVersion">加载中...</span></p>
+        <button class="test-btn" id="checkJsZip">检查JSZip库状态</button>
+    </div>
+    
+    <!-- 基础ZIP测试 -->
+    <div class="test-section">
+        <div class="section-header">
+            <h2>基础ZIP测试</h2>
+        </div>
+        <p>这些测试将创建包含少量文本文件的简单ZIP文件。</p>
+        <button class="test-btn" id="createSimpleZip">创建单个文件ZIP</button>
+        <button class="test-btn secondary" id="createMultipleFilesZip">创建多个文件ZIP</button>
+    </div>
+    
+    <!-- 高级ZIP测试 -->
+    <div class="test-section">
+        <div class="section-header">
+            <h2>高级ZIP测试</h2>
+        </div>
+        <p>这些测试模拟更复杂的ZIP创建场景。</p>
+        <button class="test-btn" id="createWithFolders">创建带文件夹结构的ZIP</button>
+        <button class="test-btn secondary" id="createWithCompression">创建带压缩的ZIP</button>
+    </div>
+    
+    <!-- 控制台日志 -->
+    <div class="test-section">
+        <h2>控制台日志</h2>
+        <div class="log-container" id="consoleLog">
+            <div class="log-entry">页面已加载，开始初始化...</div>
+        </div>
+    </div>
+
+    <!-- 直接引入JSZip库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    
+    <script>
+        // DOM元素引用
+        const consoleLog = document.getElementById('consoleLog');
+        const jszipVersion = document.getElementById('jszipVersion');
+        const jszipStatus = document.getElementById('jszipStatus');
+        
+        // 日志函数
+        function log(message, type = 'info') {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString('zh-CN');
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            
+            consoleLog.appendChild(logEntry);
+            consoleLog.scrollTop = consoleLog.scrollHeight; // 自动滚动到底部
+        }
+        
+        // 检查JSZip库状态
+        function checkJSZipStatus() {
+            log('开始检查JSZip库状态...');
+            
+            try {
+                if (typeof JSZip !== 'undefined') {
+                    log(`JSZip库已成功加载，版本: ${JSZip.version}`, 'success');
+                    jszipVersion.textContent = JSZip.version;
+                    jszipStatus.className = 'status-indicator status-success';
+                    return true;
+                } else {
+                    log('错误: JSZip库未加载！', 'error');
+                    jszipVersion.textContent = '未加载';
+                    jszipStatus.className = 'status-indicator status-error';
+                    return false;
+                }
+            } catch (error) {
+                log(`检查JSZip库时出错: ${error.message}`, 'error');
+                jszipVersion.textContent = '出错';
+                jszipStatus.className = 'status-indicator status-error';
+                return false;
+            }
+        }
+        
+        // 创建单个文件ZIP
+        function createSimpleZip() {
+            log('=== 开始创建单个文件ZIP ===');
+            
+            if (!checkJSZipStatus()) {
+                log('无法继续，JSZip库未正常加载', 'error');
+                return;
+            }
+            
+            try {
+                const zip = new JSZip();
+                
+                // 添加一个测试文件
+                const testContent = '这是一个测试文件，验证ZIP功能正常工作！\n\n创建时间: ' + new Date().toLocaleString('zh-CN');
+                zip.file('测试成功.txt', testContent);
+                
+                // 检查ZIP内容
+                const zipFiles = Object.keys(zip.files);
+                log(`ZIP文件内容项数量: ${zipFiles.length}`, 'info');
+                log(`ZIP文件内容: ${JSON.stringify(zipFiles)}`, 'info');
+                
+                // 生成ZIP文件
+                log('开始生成ZIP文件...');
+                zip.generateAsync({ type: 'blob' })
+                    .then(content => {
+                        log(`ZIP文件生成成功，大小: ${content.size} 字节`, 'success');
+                        
+                        // 创建下载链接
+                        const link = document.createElement('a');
+                        const zipFileName = '简单测试_' + new Date().toLocaleDateString('zh-CN').replace(/\//g, '-') + '.zip';
+                        link.download = zipFileName;
+                        link.href = URL.createObjectURL(content);
+                        link.style.display = 'none';
+                        document.body.appendChild(link);
+                        
+                        // 触发下载
+                        log(`触发ZIP文件下载: ${zipFileName}`, 'info');
+                        link.click();
+                        
+                        // 清理
+                        setTimeout(() => {
+                            document.body.removeChild(link);
+                            URL.revokeObjectURL(content);
+                            log('下载链接已清理', 'info');
+                            alert('单个文件ZIP已创建并开始下载！请检查下载的ZIP文件是否包含测试内容。');
+                        }, 500);
+                    })
+                    .catch(error => {
+                        log(`创建ZIP文件失败: ${error.message}`, 'error');
+                        alert('创建ZIP文件失败！错误信息: ' + error.message);
+                    });
+            } catch (error) {
+                log(`发生异常: ${error.message}`, 'error');
+                alert('测试过程中发生错误！错误信息: ' + error.message);
+            }
+        }
+        
+        // 创建多个文件ZIP
+        function createMultipleFilesZip() {
+            log('=== 开始创建多个文件ZIP ===');
+            
+            if (!checkJSZipStatus()) {
+                log('无法继续，JSZip库未正常加载', 'error');
+                return;
+            }
+            
+            try {
+                const zip = new JSZip();
+                
+                // 添加多个测试文件
+                zip.file('README.txt', '这是一个包含多个文件的测试ZIP包\n\n创建时间: ' + new Date().toLocaleString('zh-CN'));
+                zip.file('文件1.txt', '这是第一个测试文件的内容。');
+                zip.file('文件2.txt', '这是第二个测试文件的内容。');
+                zip.file('文件3.txt', '这是第三个测试文件的内容。');
+                
+                // 检查ZIP内容
+                const zipFiles = Object.keys(zip.files);
+                log(`ZIP文件内容项数量: ${zipFiles.length}`, 'info');
+                log(`ZIP文件内容: ${JSON.stringify(zipFiles)}`, 'info');
+                
+                // 生成ZIP文件
+                log('开始生成ZIP文件...');
+                zip.generateAsync({ type: 'blob' })
+                    .then(content => {
+                        log(`ZIP文件生成成功，大小: ${content.size} 字节`, 'success');
+                        
+                        // 创建下载链接
+                        const link = document.createElement('a');
+                        const zipFileName = '多文件测试_' + new Date().toLocaleDateString('zh-CN').replace(/\//g, '-') + '.zip';
+                        link.download = zipFileName;
+                        link.href = URL.createObjectURL(content);
+                        link.style.display = 'none';
+                        document.body.appendChild(link);
+                        
+                        // 触发下载
+                        log(`触发ZIP文件下载: ${zipFileName}`, 'info');
+                        link.click();
+                        
+                        // 清理
+                        setTimeout(() => {
+                            document.body.removeChild(link);
+                            URL.revokeObjectURL(content);
+                            log('下载链接已清理', 'info');
+                            alert('多文件ZIP包已创建并开始下载！请检查下载的ZIP文件是否包含所有测试内容。');
+                        }, 500);
+                    })
+                    .catch(error => {
+                        log(`创建ZIP文件失败: ${error.message}`, 'error');
+                        alert('创建ZIP文件失败！错误信息: ' + error.message);
+                    });
+            } catch (error) {
+                log(`发生异常: ${error.message}`, 'error');
+                alert('测试过程中发生错误！错误信息: ' + error.message);
+            }
+        }
+        
+        // 创建带文件夹结构的ZIP
+        function createWithFolders() {
+            log('=== 开始创建带文件夹结构的ZIP ===');
+            
+            if (!checkJSZipStatus()) {
+                log('无法继续，JSZip库未正常加载', 'error');
+                return;
+            }
+            
+            try {
+                const zip = new JSZip();
+                
+                // 创建文件夹结构
+                const folder1 = zip.folder('文件夹1');
+                const folder2 = zip.folder('文件夹2');
+                const subfolder = folder2.folder('子文件夹');
+                
+                // 添加文件到不同文件夹
+                zip.file('根目录文件.txt', '这是根目录下的文件');
+                folder1.file('文件夹1文件.txt', '这是文件夹1下的文件');
+                folder2.file('文件夹2文件.txt', '这是文件夹2下的文件');
+                subfolder.file('子文件夹文件.txt', '这是子文件夹下的文件');
+                
+                // 检查ZIP内容
+                const zipFiles = Object.keys(zip.files);
+                log(`ZIP文件内容项数量: ${zipFiles.length}`, 'info');
+                log(`ZIP文件结构: ${JSON.stringify(zipFiles)}`, 'info');
+                
+                // 生成ZIP文件
+                log('开始生成ZIP文件...');
+                zip.generateAsync({ type: 'blob' })
+                    .then(content => {
+                        log(`ZIP文件生成成功，大小: ${content.size} 字节`, 'success');
+                        
+                        // 创建下载链接
+                        const link = document.createElement('a');
+                        const zipFileName = '文件夹结构测试_' + new Date().toLocaleDateString('zh-CN').replace(/\//g, '-') + '.zip';
+                        link.download = zipFileName;
+                        link.href = URL.createObjectURL(content);
+                        link.style.display = 'none';
+                        document.body.appendChild(link);
+                        
+                        // 触发下载
+                        log(`触发ZIP文件下载: ${zipFileName}`, 'info');
+                        link.click();
+                        
+                        // 清理
+                        setTimeout(() => {
+                            document.body.removeChild(link);
+                            URL.revokeObjectURL(content);
+                            log('下载链接已清理', 'info');
+                            alert('带文件夹结构的ZIP包已创建并开始下载！请检查下载的ZIP文件结构是否正确。');
+                        }, 500);
+                    })
+                    .catch(error => {
+                        log(`创建ZIP文件失败: ${error.message}`, 'error');
+                        alert('创建ZIP文件失败！错误信息: ' + error.message);
+                    });
+            } catch (error) {
+                log(`发生异常: ${error.message}`, 'error');
+                alert('测试过程中发生错误！错误信息: ' + error.message);
+            }
+        }
+        
+        // 创建带压缩的ZIP
+        function createWithCompression() {
+            log('=== 开始创建带压缩的ZIP ===');
+            
+            if (!checkJSZipStatus()) {
+                log('无法继续，JSZip库未正常加载', 'error');
+                return;
+            }
+            
+            try {
+                const zip = new JSZip();
+                
+                // 创建一个较大的测试文件内容
+                let largeContent = '这是一个用于测试压缩的较大文件。\n';
+                for (let i = 0; i < 1000; i++) {
+                    largeContent += `这是第${i+1}行文本内容，用于测试压缩效果。\n`;
+                }
+                
+                // 添加文件
+                zip.file('README.txt', '这是一个带压缩的测试ZIP包');
+                zip.file('大文件.txt', largeContent);
+                
+                // 检查ZIP内容
+                const zipFiles = Object.keys(zip.files);
+                log(`ZIP文件内容项数量: ${zipFiles.length}`, 'info');
+                log(`ZIP文件内容: ${JSON.stringify(zipFiles)}`, 'info');
+                
+                // 生成带压缩的ZIP文件
+                log('开始生成带压缩的ZIP文件...');
+                zip.generateAsync({
+                    type: 'blob',
+                    compression: 'DEFLATE',
+                    compressionOptions: {
+                        level: 6 // 中等压缩级别
+                    }
+                })
+                    .then(content => {
+                        log(`带压缩的ZIP文件生成成功，大小: ${content.size} 字节`, 'success');
+                        
+                        // 计算原始数据大小进行对比
+                        const originalSize = new Blob([largeContent, 'README内容']).size;
+                        const compressionRatio = (1 - content.size / originalSize) * 100;
+                        log(`原始数据大小约: ${originalSize} 字节`, 'info');
+                        log(`压缩率约: ${compressionRatio.toFixed(2)}%`, 'info');
+                        
+                        // 创建下载链接
+                        const link = document.createElement('a');
+                        const zipFileName = '压缩测试_' + new Date().toLocaleDateString('zh-CN').replace(/\//g, '-') + '.zip';
+                        link.download = zipFileName;
+                        link.href = URL.createObjectURL(content);
+                        link.style.display = 'none';
+                        document.body.appendChild(link);
+                        
+                        // 触发下载
+                        log(`触发ZIP文件下载: ${zipFileName}`, 'info');
+                        link.click();
+                        
+                        // 清理
+                        setTimeout(() => {
+                            document.body.removeChild(link);
+                            URL.revokeObjectURL(content);
+                            log('下载链接已清理', 'info');
+                            alert('带压缩的ZIP包已创建并开始下载！请检查下载的ZIP文件是否包含测试内容。');
+                        }, 500);
+                    })
+                    .catch(error => {
+                        log(`创建带压缩的ZIP文件失败: ${error.message}`, 'error');
+                        alert('创建带压缩的ZIP文件失败！错误信息: ' + error.message);
+                    });
+            } catch (error) {
+                log(`发生异常: ${error.message}`, 'error');
+                alert('测试过程中发生错误！错误信息: ' + error.message);
+            }
+        }
+        
+        // 添加事件监听器
+        document.getElementById('checkJsZip').addEventListener('click', checkJSZipStatus);
+        document.getElementById('createSimpleZip').addEventListener('click', createSimpleZip);
+        document.getElementById('createMultipleFilesZip').addEventListener('click', createMultipleFilesZip);
+        document.getElementById('createWithFolders').addEventListener('click', createWithFolders);
+        document.getElementById('createWithCompression').addEventListener('click', createWithCompression);
+        
+        // 页面加载完成后检查JSZip库
+        window.addEventListener('load', function() {
+            log('页面加载完成，浏览器环境: ' + navigator.userAgent);
+            
+            // 延迟检查JSZip库，确保有足够时间加载
+            setTimeout(() => {
+                log('检查JSZip库...');
+                checkJSZipStatus();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
